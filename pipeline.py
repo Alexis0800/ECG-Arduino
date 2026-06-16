@@ -97,11 +97,19 @@ def cargar_y_unificar():
                 if gesto not in GESTO_MAP:
                     continue
                 df = pd.read_csv(csv_file)
-                if "EMG" not in df.columns and "emg_raw" in df.columns:
-                    df.rename(columns={"emg_raw": "EMG"}, inplace=True)
+                # Unificar nombre de columna EMG
+                if "EMG" not in df.columns:
+                    for col in df.columns:
+                        if col.lower() in ("emg", "emg_raw"):
+                            df.rename(columns={col: "EMG"}, inplace=True)
+                            break
+                # Forzar tipos numéricos (maneja filas corruptas)
                 df["EMG"] = pd.to_numeric(df["EMG"], errors="coerce")
                 df.dropna(subset=["EMG"], inplace=True)
+                df["t_ms"] = pd.to_numeric(df["t_ms"], errors="coerce")
+                df.dropna(subset=["t_ms"], inplace=True)
                 df["EMG"] = df["EMG"].astype(np.float32)
+                df["t_ms"] = df["t_ms"].astype(np.int32)
                 df["sesion"] = sesion
                 df["ronda"] = ronda
                 df["gesto"] = gesto
@@ -144,13 +152,13 @@ def graficar_senal_cruda(datos):
     for i, (gesto, color) in enumerate(zip(GESTO_NAMES, GESTO_COLORS)):
         g = gesto.lower()
         s = subset[subset["gesto"] == g]["EMG"].values[:1000].astype(float)
-        t = subset[subset["gesto"] == g]["t_ms"].values[:1000].astype(float)
+        t = np.arange(len(s))  # Usar índice de muestra, no t_ms absoluto
         axes[i].plot(t, s, linewidth=0.6, color=color)
         axes[i].set_ylabel(f"{gesto}\n(ADC)", fontweight="bold")
         axes[i].set_ylim(0, 500)
         axes[i].fill_between(t, 0, s, alpha=0.1, color=color)
 
-    axes[-1].set_xlabel("Tiempo (ms)")
+    axes[-1].set_xlabel("Muestra (1 kHz)")
     plt.tight_layout()
     ruta = OUTPUT_DIR / "01_senal_cruda.png"
     plt.savefig(ruta, dpi=200, bbox_inches="tight")
@@ -235,7 +243,7 @@ def graficar_senal_normalizada(datos):
 
     subset = datos[(datos["sesion"] == 1) & (datos["ronda"] == 1) &
                    (datos["gesto"] == "cerrado")]
-    t = subset["t_ms"].values[:800].astype(float)
+    t = np.arange(800)  # Índice de muestra
     cruda = subset["EMG"].values[:800].astype(float)
     norm = subset["EMG_norm"].dropna().values[:800].astype(float)
 
@@ -249,7 +257,7 @@ def graficar_senal_normalizada(datos):
     ax2.fill_between(t, norm, 0, alpha=0.15, color="#2980b9")
     ax2.set_ylabel("EMG (z-score)", fontweight="bold")
     ax2.set_title("Senal normalizada por sesion (z-score)", fontsize=11)
-    ax2.set_xlabel("Tiempo (ms)")
+    ax2.set_xlabel("Muestra (1 kHz)")
 
     plt.tight_layout()
     ruta = OUTPUT_DIR / "03_senal_normalizada.png"
