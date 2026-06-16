@@ -30,6 +30,7 @@ from src import (
     matriz_confusion,
     importancia_features,
     metricas_por_gesto,
+    pipeline_inferencia,
 )
 
 
@@ -98,6 +99,7 @@ def main() -> None:
     # ═══════════════════════════════════════════════════════════════
     print("[5/6] HITO 5 — Exportando modelo...")
     exportar(modelo, scaler, metricas, datos)
+    pipeline_inferencia()
 
     # ═══════════════════════════════════════════════════════════════
     # Resumen final

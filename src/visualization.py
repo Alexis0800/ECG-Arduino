@@ -263,6 +263,98 @@ def metricas_por_gesto(metricas: dict) -> None:
     _guardar("07_metricas_por_gesto.png")
 
 
+def pipeline_inferencia() -> None:
+    """08 — Dashboard de artefactos exportados en el Hito 5."""
+    from matplotlib.patches import FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(12, 6))
+    ax.set_xlim(0, 12)
+    ax.set_ylim(0, 6)
+    ax.axis("off")
+    fig.patch.set_facecolor("#f8f9fa")
+    ax.set_facecolor("#f8f9fa")
+
+    ax.text(6, 5.5, "Artefactos exportados  —  resultados/", ha="center",
+            fontsize=14, fontweight="bold", color="#2c3e50")
+
+    # ── 3 Tarjetas de artefactos ──
+    tarjetas = [
+        (1.0, 2.0, 3.0, 3.0, "modelo_emg.pkl",
+         "XGBoost Classifier", "400 estimadores\nmax_depth=10\nlearning_rate=0.08",
+         "#e74c3c"),
+        (4.5, 2.0, 3.0, 3.0, "scaler.pkl",
+         "StandardScaler", "31 features\nz-score fit\nsobre 100% datos",
+         "#f39c12"),
+        (8.0, 2.0, 3.0, 3.0, "informe_final.txt",
+         "Reporte de metricas", "Accuracy CV: 90.5%\nF1-score: 90.5%\nLOSO: 44.6%",
+         "#3498db"),
+    ]
+
+    for x, y, w, h, nombre, tipo, detalles, color in tarjetas:
+        # Sombra
+        shadow = FancyBboxPatch(
+            (x + 0.08, y - 0.08), w, h,
+            boxstyle="round,pad=0.15",
+            facecolor="#d5d8dc", edgecolor="none", alpha=0.5,
+        )
+        ax.add_patch(shadow)
+
+        # Tarjeta
+        card = FancyBboxPatch(
+            (x, y), w, h,
+            boxstyle="round,pad=0.15",
+            facecolor="white", edgecolor="#bdc3c7", linewidth=1.5,
+        )
+        ax.add_patch(card)
+
+        # Barra superior de color
+        bar = FancyBboxPatch(
+            (x + 0.15, y + h - 0.55), w - 0.3, 0.4,
+            boxstyle="round,pad=0.08",
+            facecolor=color, edgecolor="none", alpha=0.85,
+        )
+        ax.add_patch(bar)
+
+        # Nombre del archivo
+        ax.text(x + w / 2, y + h - 0.35, nombre, ha="center", va="center",
+                fontsize=11, fontweight="bold", color="white")
+
+        # Tipo
+        ax.text(x + w / 2, y + h - 0.95, tipo, ha="center", va="center",
+                fontsize=9, fontweight="bold", color="#2c3e50")
+
+        # Detalles
+        ax.text(x + w / 2, y + h - 2.1, detalles, ha="center", va="top",
+                fontsize=8, color="#555555", linespacing=1.5)
+
+    # ── Barra inferior de resumen ──
+    summary_box = FancyBboxPatch(
+        (1.0, 0.25), 10.0, 1.5,
+        boxstyle="round,pad=0.15",
+        facecolor="#2c3e50", edgecolor="none", alpha=0.9,
+    )
+    ax.add_patch(summary_box)
+
+    ax.text(6, 1.45, "Resultados Clave", ha="center", va="center",
+            fontsize=12, fontweight="bold", color="white")
+
+    metricas_txt = [
+        ("5-Fold CV", "90.53% +/- 0.35%"),
+        ("70/30 Split", "90.84%"),
+        ("LOSO", "44.63%"),
+        ("Total ventanas", "14,878"),
+    ]
+    for i, (etiqueta, valor) in enumerate(metricas_txt):
+        x_pos = 2.2 + i * 2.55
+        ax.text(x_pos, 0.9, valor, ha="center", va="center",
+                fontsize=12, fontweight="bold", color="#2ecc71")
+        ax.text(x_pos, 0.45, etiqueta, ha="center", va="center",
+                fontsize=7.5, color="#bdc3c7")
+
+    plt.tight_layout(pad=0.5)
+    _guardar("08_pipeline_inferencia.png")
+
+
 def _guardar(nombre: str) -> None:
     """Guarda la figura actual en OUTPUT_DIR a 200 DPI."""
     ruta = OUTPUT_DIR / nombre

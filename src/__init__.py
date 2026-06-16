@@ -38,6 +38,7 @@ from .visualization import (
     matriz_confusion,
     metricas_por_gesto,
     normalizacion,
+    pipeline_inferencia,
     senal_cruda,
     senal_normalizada,
 )
@@ -60,6 +61,7 @@ __all__ = [
     "senal_cruda", "normalizacion", "senal_normalizada",
     "distribucion_features", "matriz_confusion",
     "importancia_features", "metricas_por_gesto",
+    "pipeline_inferencia",
     # export
     "exportar",
 ]
