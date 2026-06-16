@@ -1,17 +1,18 @@
-INFORME FINAL — CLASIFICACION DE GESTOS EMG
+INFORME FINAL — CLASIFICACIÓN DE GESTOS EMG
 =======================================================
 
-CONFIGURACION
+CONFIGURACIÓN
   Sensor: EMG comercial + Arduino Uno (ADC 10 bits)
   Muestreo: 1000 Hz
   Ventana: 500 ms | Paso: 125 ms (75% overlap)
   Features: 31
-  Preprocesamiento: Normalizacion z-score por sesion
+  Preprocesamiento: Normalización z-score por sesión
   Modelo: XGBoost
+  Total ventanas: 14,878
 
 RESULTADOS (5-Fold CV Estratificado)
-  Accuracy:  0.9053
-  F1-score:  0.9052
+  Accuracy:  0.9053 ± 0.0035
+  F1-score:  0.9052 ± 0.0034
 
 RESULTADOS (70/30 Split)
   Accuracy:  0.9084
@@ -33,3 +34,15 @@ RESULTADOS (Leave-One-Session-Out)
     accuracy                           0.91      4464
    macro avg       0.91      0.91      0.91      4464
 weighted avg       0.91      0.91      0.91      4464
+
+TOP 10 FEATURES
+  1. B_Theta: 0.1502
+  2. B_Alpha: 0.0983
+  3. PKF: 0.0446
+  4. MDF: 0.0445
+  5. VAR: 0.0444
+  6. RMS: 0.0409
+  7. MNP: 0.0366
+  8. ZC: 0.0356
+  9. LOG: 0.0347
+  10. B_Delta: 0.0341
