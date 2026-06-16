@@ -1,0 +1,19 @@
+# Entorno virtual de Python
+.venv/
+
+# Carpeta de salida generada por el script de captura
+datos_emg/
+
+# Archivos de caché de Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Archivos de sistema
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
